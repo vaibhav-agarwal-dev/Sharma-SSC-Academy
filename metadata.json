@@ -1,0 +1,6 @@
+{
+  "name": "Sharma SSC Academy",
+  "description": "Demonstration coaching institute website for Sharma SSC Academy in Jaipur, Rajasthan, showcasing SSC, Banking, and Railway courses with configurable n8n webhook enquiry integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

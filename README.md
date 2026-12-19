@@ -1,11 +1,61 @@
-<div align="center">
+# Sharma SSC Academy (Portfolio Demonstration Website)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A modern, responsive coaching institute website built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS** for a fictional demonstration institute (**Sharma SSC Academy**, Jaipur, Rajasthan, India).
 
-  <h1>Built with AI Studio</h2>
+All courses, fees, batch timings, faculty profiles, exam results, testimonials, phone numbers, and email addresses on this site are **fictional demonstration data**—never real candidates, verified reviews, or actual outcomes.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## What's Included
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **Sticky Responsive Navigation** with mobile drawer (`Home`, `About`, `Courses`, `Results`, `Faculty`, `Contact`, `Book Free Demo`)
+- **Split-Layout Hero** (`Prepare Today. Succeed Tomorrow.`) with classroom photography and concise preparation highlights
+- **Trust Strip** (`SSC CGL Preparation`, `Banking Preparation`, `Railway Preparation`, `Regular Mock Tests`)
+- **About**, **Courses** (`SSC CGL`, `Banking`, `Railway`), **Why Choose Us**, **Faculty (Demo Profiles)**, **Results (Illustrative Demo Data)**, **Testimonials (Fictional Samples)**, **Free Demo Banner**, **FAQ Accordion**, and **Footer**
+- **Validated Student Enquiry Form** (`Full Name`, `WhatsApp Mobile Number`, `Select Course`, `Preferred Demo Date`, `Preferred Demo Time`, required consent) prepared for n8n webhook integration
+- **Floating Demo FAQ Assistant** (bottom-left) answering supplied FAQ questions, with an isolated service layer (`src/services/faqAssistant.ts`) ready for future Gemini API integration via a secure backend or n8n webhook
+- **Floating WhatsApp Contact Button** (bottom-right) using a configurable placeholder phone number and pre-filled message (`Hello Sharma SSC Academy, I would like to know more about your courses.`)
 
-</div>
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy the environment example:
+   ```bash
+   cp .env.example .env
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+4. Build for production:
+   ```bash
+   npm run build
+   ```
+
+## Environment Variables
+
+| Variable | Description |
+| :--- | :--- |
+| `VITE_N8N_WEBHOOK_URL` | Optional HTTPS POST endpoint for your n8n Webhook node. If left blank, the form validates inputs and displays an explicit configuration message with the exact JSON payload instead of claiming delivery. |
+| `VITE_WHATSAPP_NUMBER` | Configurable WhatsApp number in digits with country code (no `+` or spaces). Defaults to demo placeholder `910000000000`. |
+
+> **Security:** Never put API keys (including Gemini API keys) in `VITE_*` client-side environment variables. Route future AI assistant calls through a secure backend endpoint or n8n webhook.
+
+## n8n Webhook Payload Format
+
+```json
+{
+  "name": "Student Name",
+  "phone": "9876543210",
+  "course": "SSC CGL",
+  "demo_date": "2026-12-25",
+  "demo_time": "10:00 AM",
+  "submitted_at": "2026-12-19T14:30:00.000Z",
+  "consent": true
+}
+```
+
+## Vercel Deployment
+
+Import this project in Vercel (`Build Command: npm run build`, `Output Directory: dist`), set `VITE_N8N_WEBHOOK_URL` and `VITE_WHATSAPP_NUMBER` in **Project Settings → Environment Variables**, and deploy.
