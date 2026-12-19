@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, Send } from 'lucide-react';
 import {
   ACADEMY_INFO,
-  getWebhookUrl,
   normalizeIndianPhone,
   type CourseOption,
   type DemoTimeSlot,
@@ -59,8 +58,6 @@ export function EnquiryFormSection({
   const lastSubmittedRef = useRef<{ signature: string; at: number } | null>(null);
   const inFlightRef = useRef(false);
 
-  const webhookUrl = getWebhookUrl();
-  const isWebhookConfigured = webhookUrl.length > 0;
   const minDate = getTodayIsoDate();
 
   useEffect(() => {
@@ -142,7 +139,6 @@ export function EnquiryFormSection({
     ].join('|');
 
     if (
-      isWebhookConfigured &&
       lastSubmittedRef.current &&
       lastSubmittedRef.current.signature === signature &&
       Date.now() - lastSubmittedRef.current.at < 30000
@@ -155,11 +151,6 @@ export function EnquiryFormSection({
       return;
     }
 
-    if (!isWebhookConfigured) {
-      setSubmission({ status: 'unconfigured', payload });
-      return;
-    }
-
     inFlightRef.current = true;
     setSubmission({ status: 'submitting' });
 
@@ -167,7 +158,7 @@ export function EnquiryFormSection({
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(webhookUrl, {
+      const response = await fetch('/api/enquiry', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -176,8 +167,22 @@ export function EnquiryFormSection({
         signal: controller.signal,
       });
 
+      const responseData = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        code?: string;
+        error?: string;
+      } | null;
+
       if (!response.ok) {
-        throw new Error(`The enquiry endpoint responded with status ${response.status}.`);
+        if (response.status === 503 && responseData?.code === 'WEBHOOK_NOT_CONFIGURED') {
+          setSubmission({ status: 'unconfigured', payload });
+          return;
+        }
+
+        throw new Error(
+          responseData?.error ||
+            `The enquiry endpoint responded with status ${response.status}.`,
+        );
       }
 
       lastSubmittedRef.current = { signature, at: Date.now() };
@@ -185,7 +190,7 @@ export function EnquiryFormSection({
     } catch (err) {
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
       const detail = isAbort
-        ? 'The request timed out while waiting for the webhook server.'
+        ? 'The request timed out while waiting for the server.'
         : err instanceof Error
           ? err.message
           : 'A network error occurred.';
@@ -224,12 +229,12 @@ export function EnquiryFormSection({
               Request Your Free Demo Session
             </h2>
             <p className="mt-4 text-[15px] leading-[1.7] text-[#687386]">
-              Share your preferred course, date, and demo time slot. This form is
-              ready to POST clean JSON payloads to an n8n webhook configured via{' '}
+              Share your preferred course, date, and demo time slot. This form
+              submits clean JSON payloads securely through the server-side{' '}
               <code className="rounded bg-[#FAFAF7] border border-[#E5E8ED] px-1.5 py-0.5 text-xs font-medium text-[#142B4B]">
-                VITE_N8N_WEBHOOK_URL
-              </code>
-              .
+                /api/enquiry
+              </code>{' '}
+              endpoint.
             </p>
 
             <div className="mt-8 space-y-3.5 border-t border-[#E5E8ED] pt-6 text-sm text-[#687386]">
@@ -250,21 +255,6 @@ export function EnquiryFormSection({
                 <span className="text-right">SSC CGL, Banking &amp; Railway</span>
               </div>
             </div>
-
-            {!isWebhookConfigured && (
-              <div className="mt-7 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/75 p-4 text-xs leading-relaxed text-amber-950">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">Demo Mode: Webhook Not Configured</p>
-                  <p className="mt-1 text-amber-900">
-                    Set <code className="font-semibold">VITE_N8N_WEBHOOK_URL</code> in
-                    your environment variables to send live requests to n8n. Without
-                    it, submitting validates inputs and previews the JSON payload
-                    without claiming delivery.
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-7">
@@ -515,11 +505,12 @@ export function EnquiryFormSection({
                           </p>
                           <p className="mt-1 text-xs leading-relaxed text-amber-900">
                             All fields passed validation, but{' '}
-                            <code className="font-semibold">VITE_N8N_WEBHOOK_URL</code> is
-                            not configured in this environment. Configure it in{' '}
-                            <code className="font-semibold">.env</code> or Vercel settings
-                            to enable real POST submissions. Your form entries are kept
-                            intact above.
+                            <code className="font-semibold">N8N_WEBHOOK_URL</code> is
+                            not configured on the server. Configure it in Vercel
+                            Project Settings (server-side environment variables) or your
+                            local environment for{' '}
+                            <code className="font-semibold">vercel dev</code> to enable
+                            live submissions. Your form entries are kept intact above.
                           </p>
                           <p className="mt-3 text-xs font-semibold text-amber-950">
                             JSON payload ready for n8n:

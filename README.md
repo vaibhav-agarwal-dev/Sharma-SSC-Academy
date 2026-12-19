@@ -37,7 +37,7 @@ All courses, fees, batch timings, faculty profiles, exam results, testimonials, 
 
 | Variable | Description |
 | :--- | :--- |
-| `VITE_N8N_WEBHOOK_URL` | Optional HTTPS POST endpoint for your n8n Webhook node. If left blank, the form validates inputs and displays an explicit configuration message with the exact JSON payload instead of claiming delivery. |
+| `N8N_WEBHOOK_URL` | Private server-side HTTPS POST endpoint for your n8n Webhook node, read only by `api/enquiry.ts`. Never prefix with `VITE_`. If left blank, `POST /api/enquiry` returns HTTP `503` (`WEBHOOK_NOT_CONFIGURED`) and the form displays a safe configuration notice with the validated JSON payload instead of claiming delivery. |
 | `VITE_WHATSAPP_NUMBER` | Configurable WhatsApp number in digits with country code (no `+` or spaces). Defaults to demo placeholder `910000000000`. |
 
 > **Security:** Never put API keys (including Gemini API keys) in `VITE_*` client-side environment variables. Route future AI assistant calls through a secure backend endpoint or n8n webhook.
@@ -58,4 +58,6 @@ All courses, fees, batch timings, faculty profiles, exam results, testimonials, 
 
 ## Vercel Deployment
 
-Import this project in Vercel (`Build Command: npm run build`, `Output Directory: dist`), set `VITE_N8N_WEBHOOK_URL` and `VITE_WHATSAPP_NUMBER` in **Project Settings → Environment Variables**, and deploy.
+Import this project in Vercel (`Build Command: npm run build`, `Output Directory: dist`). Vercel automatically deploys `api/enquiry.ts` as a serverless function at `/api/enquiry` alongside the static `dist` bundle. Set `N8N_WEBHOOK_URL` (private server-side variable) and `VITE_WHATSAPP_NUMBER` in **Project Settings → Environment Variables**, and deploy.
+
+For local testing of both the frontend and `/api/enquiry`, run `vercel dev` instead of `npm run dev` (plain Vite dev does not execute Vercel serverless functions in `api/`).

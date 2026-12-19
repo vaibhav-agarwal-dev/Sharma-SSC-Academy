@@ -319,11 +319,6 @@ export const CHAT_SUGGESTED_QUESTIONS = [
   'How can I book a free demo?',
 ] as const;
 
-export function getWebhookUrl(): string {
-  const value = import.meta.env.VITE_N8N_WEBHOOK_URL;
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 export function getWhatsAppNumber(): string {
   const value = import.meta.env.VITE_WHATSAPP_NUMBER;
   const digits = typeof value === 'string' ? value.replace(/\D/g, '') : '';
